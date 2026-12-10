@@ -25,7 +25,7 @@ def test_status_returns_toolshop(api):
 @pytest.mark.api
 @pytest.mark.parametrize("case", KEYWORDS, ids=[item["keyword"] for item in KEYWORDS])
 def test_product_search_is_data_driven(api, case):
-    """Goal: verify product search filtering. Expected: every result contains the keyword."""
+    """Goal: verify product search filtering. Precondition: a keyword case comes from JSON. Expected: every result contains the keyword."""
     response = api.get("/products/search", params={"q": case["keyword"]})
     assert response.status == 200, response.text()
     body = response.json()
@@ -36,7 +36,7 @@ def test_product_search_is_data_driven(api, case):
 
 @pytest.mark.api
 def test_products_response_has_pagination_and_product_shape(api):
-    """Goal: verify GET /products JSON contract. Expected: valid pagination and product fields."""
+    """Goal: verify GET /products JSON contract. Precondition: the API is reachable. Expected: valid pagination and product fields."""
     response = api.get("/products", params={"page": 1})
     assert response.status == 200, response.text()
     body = response.json()
@@ -57,14 +57,14 @@ def test_products_response_has_pagination_and_product_shape(api):
     ids=["protected-profile", "missing-product"],
 )
 def test_invalid_or_protected_resource_returns_4xx(api, path, expected_status):
-    """Goal: verify error contracts. Expected: the documented 4xx status is returned."""
+    """Goal: verify error contracts. Precondition: the request targets a protected or missing resource. Expected: the documented 4xx status is returned."""
     response = api.get(path)
     assert response.status == expected_status, response.text()
 
 
 @pytest.mark.api
 def test_register_empty_body_returns_validation_errors(api):
-    """Goal: verify required-field validation. Expected: 422 with email and password errors."""
+    """Goal: verify required-field validation. Precondition: no registration fields are supplied. Expected: 422 with email and password errors."""
     response = api.post("/users/register", data={})
     assert response.status == 422, response.text()
     errors = response.json().get("errors", response.json())
@@ -74,7 +74,7 @@ def test_register_empty_body_returns_validation_errors(api):
 
 @pytest.mark.api
 def test_register_response_does_not_expose_password(api):
-    """Goal: verify registration response privacy. Expected: success without password field."""
+    """Goal: verify registration response privacy. Precondition: a unique valid test user is submitted. Expected: success without password field."""
     response = register_user(api, new_email(), strong_password())
     assert response.status == 201, response.text()
     assert "password" not in response.json(), response.text()
@@ -82,7 +82,7 @@ def test_register_response_does_not_expose_password(api):
 
 @pytest.mark.api
 def test_users_me_with_bearer_token_returns_own_profile(api, auth_headers, test_user):
-    """Goal: verify bearer authentication. Expected: profile email matches the created user."""
+    """Goal: verify bearer authentication. Precondition: a unique test user has a valid bearer token. Expected: profile email matches the created user."""
     response = api.get("/users/me", headers=auth_headers)
     assert response.status == 200, response.text()
     assert response.json().get("email") == test_user["email"], response.text()
@@ -90,7 +90,7 @@ def test_users_me_with_bearer_token_returns_own_profile(api, auth_headers, test_
 
 @pytest.mark.api
 def test_cart_add_product_preserves_quantity(api, new_cart):
-    """Goal: verify cart quantity persistence. Expected: one item with quantity two."""
+    """Goal: verify cart quantity persistence. Precondition: a new cart and a product are available. Expected: one item with quantity two."""
     products_response = api.get("/products", params={"page": 1})
     assert products_response.status == 200, products_response.text()
     product_id = products_response.json()["data"][0]["id"]
