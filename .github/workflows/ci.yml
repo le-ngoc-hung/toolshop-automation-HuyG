@@ -1,0 +1,98 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BASE_URL: http://localhost:4200
+  API_URL: http://localhost:8091
+  GITHUB_API_URL: https://api.github.com
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  test:
+    name: test (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      ROUTE_PREFIX: ''
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start containers while installing dependencies
+        run: docker compose -f toolshop/docker-compose.yml up -d
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Seed and wait for Toolshop
+        run: bash toolshop/start.sh
+      - name: Run full suite
+        run: >-
+          python -m pytest --browser ${{ matrix.browser }} -n 2 --reruns 1
+          --tracing retain-on-failure --screenshot only-on-failure
+          --html=report.html --self-contained-html
+      - name: Collect container logs
+        if: always()
+        run: docker compose -f toolshop/docker-compose.yml logs --no-color > docker.log 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-${{ matrix.browser }}
+          path: |
+            report.html
+            test-results/
+            docker.log
+          retention-days: 14
+      - name: Stop containers
+        if: always()
+        run: docker compose -f toolshop/docker-compose.yml down -v
+  buggy:
+    name: BUGGY (chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      SPRINT: sprint5-with-bugs
+      ROUTE_PREFIX: /#
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f toolshop/docker-compose.yml up -d
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Seed and wait for BUGGY
+        run: bash toolshop/start.sh
+      - name: Run the same full suite on BUGGY
+        run: >-
+          python -m pytest --browser chromium -n 2 --reruns 1
+          --tracing retain-on-failure --screenshot only-on-failure
+          --html=report-buggy.html --self-contained-html
+      - name: Collect container logs
+        if: always()
+        run: docker compose -f toolshop/docker-compose.yml logs --no-color > docker-buggy.log 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-buggy
+          path: |
+            report-buggy.html
+            test-results/
+            docker-buggy.log
+          retention-days: 14
+      - name: Stop containers
+        if: always()
+        run: docker compose -f toolshop/docker-compose.yml down -v
