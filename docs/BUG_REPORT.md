@@ -16,7 +16,7 @@ Ngày kiểm tra: 10/12/2026. Phạm vi đã chạy: smoke và hai Examples BDD 
 - Test phát hiện: `tests/bdd/test_shopping_bdd.py::test_search_and_add_a_product_computes_correct_cart_amounts` với hai Examples chromium-hammer-Claw Hammer-3 và chromium-pliers-Combination Pliers-1. Cả hai xanh trên PROD.
 - HTML local: `report-prod-final.html` và `report-buggy-final.html` (không commit báo cáo tự sinh).
 - Trace local: `test-results/buggy-final/tests-bdd-test-shopping-bdd-py-test-search-and-add-a-product-computes-correct-cart-amounts-chromium-hammer-claw-hammer-3-retry1/trace.zip`.
-- Khi CI chạy xong: tải artifact report-buggy để lấy trace của môi trường Docker; không đồng nhất kết quả public với Docker trước khi kiểm chứng.
+- CI Docker: [run 48549769421](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/runs/48549769421) đã có ba job chính xanh và job BUGGY thất bại, artifact report-buggy 15.5 MB chứa HTML/ảnh/trace. Chi tiết giá bên trên thuộc lượt public local; xem report Docker để đối chiếu.
 
 ![Giỏ BUGGY hiển thị tiền dòng bằng không](evidence/BUG-001-cart-line-zero.png)
 

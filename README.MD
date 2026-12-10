@@ -9,7 +9,7 @@ Bộ kiểm thử Python, Playwright và Pytest cho Toolshop. Nhánh này bổ s
 | Thành viên | GitHub | Phạm vi |
 | --- | --- | --- |
 | Người 1 | le-ngoc-hung (chủ repo, cần nhóm xác nhận phân công) | Page Object, UI, mocking |
-| Người 2 | Chờ thành viên cung cấp username | Fixture, data-driven, API |
+| Người 2 | Hieuoreki (từ commit nhánh API) | Fixture, data-driven, API |
 | Người 3 | huydz252 | CI, BDD, job BUGGY, tổng hợp README và báo cáo |
 
 Nhánh UI và API của nhóm đang tồn tại trên origin nhưng chưa có trong main tại thời điểm triển khai. Chỉ tổng hợp thêm test case sau khi nhóm review và merge; không tính test chưa có vào số test đã chạy trên nhánh này.
@@ -94,13 +94,19 @@ Mở [Actions](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/
 .\.venv\Scripts\python.exe -m playwright show-trace 'duong-dan-den-trace.zip'
 ```
 
-Ảnh CI và ảnh giao diện Trace Viewer cần bổ sung từ lượt Actions thực tế sau khi run hoàn tất. Bằng chứng ứng dụng hiện có trong [báo cáo lỗi](docs/BUG_REPORT.md). Không dùng ảnh dựng hoặc kết quả local để thay ảnh CI.
+Đã xác minh [Actions run 48549769421](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/runs/48549769421): ba job chính xanh, BUGGY thất bại ở bước chạy suite và vẫn upload đủ artifact. Đây là lượt kiểm chứng Docker trên GitHub, khác lượt public local. Ảnh Trace Viewer bên dưới lấy từ trace public local BUG-001.
+
+![CI ba trình duyệt xanh và BUGGY có artifact](docs/evidence/CI-three-browsers.jpg)
+
+![Trace Viewer của BUG-001](docs/evidence/Trace-Viewer-BUG-001.jpg)
+
+Bằng chứng ứng dụng trong [báo cáo lỗi](docs/BUG_REPORT.md).
 
 ## 5 BUGGY và bàn giao
 
 Đọc [BUG_REPORT](docs/BUG_REPORT.md) để xem lỗi đã tái hiện và ảnh. Hai Examples cùng gặp tiền dòng bằng 0 được gộp thành một lỗi. Sau khi UI/API merge, chạy lại cùng suite trên PROD và BUGGY, xác minh tối thiểu 5 lỗi khác nguyên nhân, bổ sung bước tái hiện và trace. Timeout hạ tầng, dữ liệu khác nhau và lỗi test phải tách riêng.
 
-Trước khi nộp nhóm cần xác nhận username, ba check Actions xanh, review từ thành viên khác, bảo vệ main, ít nhất ba PR đã merge có CI, đủ số test UI/API, năm lỗi độc lập và ảnh CI/Trace Viewer. Không tự approve PR của chính mình.
+Trước khi nộp nhóm cần xác nhận phân công, review từ thành viên khác, bảo vệ main, ít nhất ba PR đã merge có CI, đủ số test UI/API và năm lỗi độc lập. Ba check Actions và ảnh CI/Trace Viewer đã có cho phần hiện tại. Không tự approve PR của chính mình.
 
 ## 6 Sử dụng AI
 
