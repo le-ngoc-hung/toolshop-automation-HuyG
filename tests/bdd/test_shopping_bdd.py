@@ -3,6 +3,7 @@ Precondition: seeded Toolshop is running; each scenario uses a fresh browser con
 Expected: one cart row, the requested quantity, and correct line and total amounts.
 """
 from decimal import Decimal
+import re
 
 import pytest
 from playwright.sync_api import expect
@@ -10,7 +11,12 @@ from pytest_bdd import given, parsers, scenarios, then, when
 
 from pages.home_page import HomePage
 
-pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.regression]
+pytestmark = [
+    pytest.mark.bdd,
+    pytest.mark.ui,
+    pytest.mark.regression,
+    pytest.mark.usefixtures("browser_name"),
+]
 scenarios("shopping.feature")
 
 
@@ -59,10 +65,11 @@ def cart_contents(cart, name, quantity):
 def line_amount(cart, expected_amount, quantity):
     assert quantity > 0
     expect(cart.line_prices).to_have_count(1)
+    expect(cart.line_prices.first).to_have_text(re.compile(rf"^\s*\$\s*{re.escape(f"{expected_amount:.2f}")}\s*$"))
     assert Decimal(str(cart.line_totals()[0])) == expected_amount
 
 
 @then("the cart total equals the expected line amount")
 def cart_amount(cart, expected_amount):
-    expect(cart.total).to_be_visible()
+    expect(cart.total).to_have_text(re.compile(rf"^\s*\$\s*{re.escape(f"{expected_amount:.2f}")}\s*$"))
     assert Decimal(str(cart.total_value())) == expected_amount

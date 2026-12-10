@@ -11,10 +11,34 @@ dc() { docker compose -f docker-compose.yml "$@"; }
 dc up -d
 
 echo "Waiting for the database..."
+db_ready=false
 for _ in $(seq 1 60); do
-  dc exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent 2>/dev/null && break
+  if dc exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent 2>/dev/null; then
+    db_ready=true
+    break
+  fi
   sleep 2
 done
+if [ "$db_ready" != true ]; then
+  dc logs --tail 50 mariadb
+  echo "Database did not become ready within 2 minutes." >&2
+  exit 1
+fi
+
+# php-fpm can still be starting after MariaDB becomes ready.
+api_ready=false
+for _ in $(seq 1 60); do
+  if dc exec -T laravel-api php artisan --version >/dev/null 2>&1; then
+    api_ready=true
+    break
+  fi
+  sleep 2
+done
+if [ "$api_ready" != true ]; then
+  dc logs --tail 50 laravel-api
+  echo "Laravel did not become ready within 2 minutes." >&2
+  exit 1
+fi
 
 echo "Loading seed data ($SPRINT)..."
 dc exec -T laravel-api php artisan migrate:fresh --seed --force > /dev/null
