@@ -2,7 +2,7 @@ import re
 
 from pages.base_page import BasePage
 
-# PROD loads the grid with "QUERY /products", BUGGY with "GET /products?...". Not /products/search.
+# Matches the product list in both PROD and BUGGY.
 PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
 
 
@@ -13,29 +13,23 @@ class HomePage(BasePage):
         super().__init__(page)
         self.search_box = page.get_by_test_id("search-query")
         self.search_result_count = page.get_by_test_id("search-result-count")
-        # B1.1
         self.search_button = page.get_by_test_id("search-submit")
         self.search_caption = page.get_by_test_id("search-caption")
         self.search_completed = page.get_by_test_id("search_completed")
         self.product_names = page.get_by_test_id("product-name")
-        # B1.2
         self.no_results = page.get_by_test_id("no-results")
-        # B1.7
         self.sort_select = page.get_by_test_id("sort")
         self.sorting_completed = page.get_by_test_id("sorting_completed")
         self.product_prices = page.get_by_test_id("product-price")
-        # B4
+        self.filter_completed = page.get_by_test_id("filter_completed")
         self.price_slider_max = page.get_by_role("slider").nth(1)
-        # Next-page control. PROD: <button data-test="pagination-next">. BUGGY: <li class="pagination-next"><a>
-        # without data-test. Test id first, CSS as fallback: same page object on both environments.
-        self.pagination_next = page.get_by_test_id("pagination-next").or_(page.locator(".pagination-next a"))
+        self.pagination_next = page.get_by_test_id("pagination-next").or_(
+            page.locator(".pagination-next a")
+        )
+        self.footer_github = page.get_by_role("link", name=re.compile(r"^GitHub"))
 
     def open(self):
-        """Return only after the first product list has arrived.
-
-        Race in Toolshop: if you search before the initial list arrives, the late initial list
-        overwrites the search results. Waiting for that response is synchronisation, not an assertion.
-        """
+        """Wait for the initial product list before interacting with the catalogue."""
         with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None):
             super().open()
         return self
@@ -46,13 +40,14 @@ class HomePage(BasePage):
         return self
 
     def sort_by(self, value: str):
-        """value: name,asc | name,desc | price,asc | price,desc"""
+        """Select a sort value such as price,asc or price,desc."""
         self.sort_select.select_option(value)
         return self
 
     def product_card(self, name: str):
-        # Exact name match: "Pliers" must not match "Combination Pliers".
-        return self.product_names.filter(has_text=re.compile(rf"^\s*{re.escape(name)}\s*$"))
+        return self.product_names.filter(
+            has_text=re.compile(rf"^\s*{re.escape(name)}\s*$")
+        )
 
     def open_product(self, name: str):
         from pages.product_page import ProductPage
@@ -66,5 +61,30 @@ class HomePage(BasePage):
             self.pagination_next.click()
         return self
 
+    def filter_by_category(self, category: str):
+        """Select a category checkbox by its label."""
+        self.page.get_by_label(category, exact=True).check()
+        return self
+
+    def lower_max_price(self, presses: int) -> list[str]:
+        """Lower the maximum price and return the final response's product names."""
+        if presses < 1:
+            raise ValueError("presses must be at least 1")
+
+        self.price_slider_max.focus()
+        for _ in range(presses):
+            with self.page.expect_response(
+                lambda r: PRODUCT_LIST.search(r.url) is not None
+            ) as last_response:
+                self.page.keyboard.press("PageDown")
+
+        return [product["name"] for product in last_response.value.json()["data"]]
+
+    def open_github_in_new_tab(self):
+        """Click the footer link and return the new browser tab."""
+        with self.page.context.expect_page() as new_tab:
+            self.footer_github.click()
+        return new_tab.value
+
     def prices(self) -> list[float]:
-        return [float(p.replace("$", "")) for p in self.product_prices.all_inner_texts()]
+        return [float(price.replace("$", "")) for price in self.product_prices.all_inner_texts()]

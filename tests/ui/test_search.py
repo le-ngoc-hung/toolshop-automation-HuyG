@@ -32,3 +32,41 @@ def test_search_unknown_keyword_shows_no_results_message(page):
 
     expect(home.no_results).to_have_text("There are no products found.")
     expect(home.product_names).to_have_count(0)
+
+
+@pytest.mark.regression
+@pytest.mark.parametrize("order", ["price,asc", "price,desc"])
+def test_sort_by_price_orders_products(page, order):
+    """Goal: verify sorting by price in both directions.
+    Precondition: the catalogue contains products.
+    Expected: displayed prices follow the selected order.
+    """
+    home = HomePage(page).open()
+    expect(home.product_names.first).to_be_visible()
+
+    home.sort_by(order)
+    expect(home.sorting_completed).to_be_visible()
+
+    prices = home.prices()
+    assert prices, "The sorted catalogue has no prices"
+    assert prices == sorted(prices, reverse=order.endswith("desc")), prices
+
+
+@pytest.mark.regression
+def test_catalogue_next_page_shows_other_products(page, api):
+    """Goal: verify that the next page shows other products.
+    Precondition: the catalogue has more than one page.
+    Expected: the first product on the next page differs from the first page.
+    """
+    response = api.get("/products", params={"page": 1})
+    assert response.ok, f"Product API returned {response.status}"
+
+    metadata = response.json()
+    assert metadata["total"] > metadata["per_page"], "The catalogue has only one page"
+
+    home = HomePage(page).open()
+    expect(home.product_names.first).to_be_visible()
+    first_product = home.product_names.first.inner_text()
+
+    home.go_to_next_page()
+    expect(home.product_names.first).not_to_have_text(first_product)
