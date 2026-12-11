@@ -163,3 +163,9 @@ def new_cart(api: APIRequestContext) -> str:
     response = api.post("/carts")
     assert response.status == 201, response.text()
     return response.json()["id"]
+
+
+@pytest.fixture(scope="session")
+def github_repository_url() -> str:
+    """Expected destination of the footer link, supplied by environment configuration."""
+    return _require_env("GITHUB_REPOSITORY_URL")

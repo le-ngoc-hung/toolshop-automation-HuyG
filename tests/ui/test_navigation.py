@@ -19,7 +19,7 @@ def test_header_labels_are_spelled_correctly(page):
     expect(home.search_button).to_have_text("Search")
 
 
-def test_footer_github_link_opens_in_new_tab(page):
+def test_footer_github_link_opens_in_new_tab(page, github_repository_url):
     """Goal: verify that the footer GitHub link opens in a new tab.
     Precondition: the Toolshop catalogue is open.
     Expected: the new tab opens the Toolshop repository and the catalogue stays visible.
@@ -29,7 +29,7 @@ def test_footer_github_link_opens_in_new_tab(page):
 
     try:
         expect(github_tab).to_have_url(
-            re.compile(r"^https://github\.com/testsmith-io/practice-software-testing/?$")
+            re.compile(rf"^{re.escape(github_repository_url)}/?$")
         )
         expect(home.product_names.first).to_be_visible()
     finally:

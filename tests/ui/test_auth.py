@@ -8,6 +8,7 @@ from pages.login_page import LoginPage
 pytestmark = pytest.mark.ui
 
 
+@pytest.mark.smoke
 @pytest.mark.regression
 def test_login_unknown_email_shows_invalid_credentials(page):
     """Goal: verify that login rejects an unknown email address.
