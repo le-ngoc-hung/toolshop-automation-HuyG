@@ -12,15 +12,15 @@ page = <Page url='http://localhost:4200/#/'>
         Expected: the no-results message appears and no product cards remain.
         """
         home = HomePage(page).open().search("zzz-no-such-tool")
-    
+
 >       expect(home.no_results).to_have_text("There are no products found.")
 E       AssertionError: Locator expected to have text 'There are no products found.'
 E       Actual value: None
-E       Error: element(s) not found 
+E       Error: element(s) not found
 E       Call log:
 E         - Expect "to_have_text" get_by_test_id("no-results") with timeout 15000ms
 E         - waiting for get_by_test_id("no-results")
-E       
+E
 E       Aria snapshot:
 E       - text: View the
 E       - link "Documentation":

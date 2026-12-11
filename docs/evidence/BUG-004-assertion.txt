@@ -11,16 +11,16 @@ page = <Page url='http://localhost:4200/#/'>
         Expected: the contact link reads "Contact" and the search button reads "Search".
         """
         home = HomePage(page).open()
-    
+
 >       expect(home.nav_contact).to_have_text("Contact")
 E       AssertionError: Locator expected to have text 'Contact'
-E       Actual value: Contakt 
+E       Actual value: Contakt
 E       Call log:
 E         - Expect "to_have_text" get_by_test_id("nav-contact") with timeout 15000ms
 E         - waiting for get_by_test_id("nav-contact")
 E           34 × locator resolved to <a class="nav-link" href="#/contact" routerlink="/contact" data-test="nav-contact" _ngcontent-ng-c2781432996="">Contakt</a>
 E              - unexpected value "Contakt"
-E       
+E
 E       Aria snapshot:
 E       - link "Contakt":
 E         - /url: "#/contact"

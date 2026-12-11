@@ -12,13 +12,13 @@ page = <Page url='http://localhost:4200/#/product/1'>
         Expected: the success notification confirms that the product was added.
         """
         product = HomePage(page).open().open_product("Combination Pliers")
-    
+
         product.add_to_cart()
-    
+
 >       expect(product.toast.first).to_have_text("Product added to shopping cart.")
 E       AssertionError: Locator expected to have text 'Product added to shopping cart.'
 E       Actual value: None
-E       Error: element(s) not found 
+E       Error: element(s) not found
 E       Call log:
 E         - Expect "to_have_text" get_by_role("alert").first with timeout 15000ms
 E         - waiting for get_by_role("alert").first
@@ -26,7 +26,7 @@ E           3 × locator resolved to <ngb-toast role="alert" aria-atomic="true" 
 E             - unexpected value " Oeps, something went wrong. "
 E           7 × locator resolved to <ngb-toast role="alert" aria-atomic="true" aria-live="polite" class="toast bg-danger text-light fade show">…</ngb-toast>
 E             - unexpected value " Oeps, something went wrong. "
-E       
+E
 E       Aria snapshot:
 E       - text: View the
 E       - link "Documentation":

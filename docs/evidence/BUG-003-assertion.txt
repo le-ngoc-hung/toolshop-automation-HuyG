@@ -12,10 +12,10 @@ page = <Page url='http://localhost:4200/#/'>
         """
         home = HomePage(page).open()
         expected_names = home.lower_max_price(presses=4)
-    
+
         expect(home.price_slider_max).to_have_attribute("aria-valuenow", "20")
         expect(home.product_names).to_have_text(expected_names)
-    
+
         prices = home.prices()
         assert prices, "The price filter returned no products"
 >       assert all(price <= 20 for price in prices), prices

@@ -13,15 +13,15 @@ page = <Page url='http://localhost:4200/#/auth/login'>
         """
         login = LoginPage(page).open()
         login.submit_button.click()
-    
+
 >       expect(login.email_error).to_have_text("Email is required")
 E       AssertionError: Locator expected to have text 'Email is required'
 E       Actual value: None
-E       Error: element(s) not found 
+E       Error: element(s) not found
 E       Call log:
 E         - Expect "to_have_text" get_by_test_id("email-error") with timeout 15000ms
 E         - waiting for get_by_test_id("email-error")
-E       
+E
 E       Aria snapshot:
 E       - text: View the
 E       - link "Documentation":

@@ -14,18 +14,18 @@ page = <Page url='http://localhost:4200/#/checkout'>
         quantity = 2
         product = HomePage(page).open().open_product("Combination Pliers")
         unit_price = product.price()
-    
+
         product.add_to_cart(quantity=quantity)
         expect(product.cart_quantity).to_have_text(str(quantity))
-    
+
         cart = product.go_to_cart()
         expect(cart.product_titles).to_have_text(["Combination Pliers"])
-    
+
 >       assert cart.line_totals() == [pytest.approx(unit_price * quantity)]
 E       assert [0.0] == [28.3 ± 2.8e-05]
-E         
+E
 E         At index 0 diff: 0.0 != 28.3 ± 2.8e-05
-E         
+E
 E         Full diff: (-: missing in left side, +: extra in left side)
 E           [
 E         -     28.3 ± 2.8e-05,
