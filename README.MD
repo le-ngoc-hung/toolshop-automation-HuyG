@@ -45,6 +45,8 @@ $env:ROUTE_PREFIX = '/#'
 .\.venv\Scripts\python.exe -m pytest -n 2 --reruns 1 --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output=test-results/buggy --html=report-buggy.html --self-contained-html
 ```
 
+Nếu đã có `.env` từ trước, thêm `GITHUB_REPOSITORY_URL` theo `.env.example`; không ghi đè file đang dùng. CI cung cấp biến này cho cả PROD và BUGGY. Fixture dùng giá trị đó làm URL đích mong đợi của liên kết GitHub ở footer.
+
 ### macOS
 
 ```bash
@@ -160,3 +162,12 @@ AI hỗ trợ viết và kiểm tra mã; thành viên cần tự đọc, giải 
 | UI/API của thành viên khác | Thành viên xác nhận | Lịch sử không có AI draft riêng cho các test bổ sung | Không khẳng định không dùng AI; tác giả cần bổ sung provenance nếu có | PR #2, #3 |
 
 Chuẩn bị vấn đáp người 3: giải thích từng dòng job matrix/if:always/continue-on-error và BDD expected_amount; trình bày BUG-001 hoặc BUG-005 bằng ảnh và trace. Tự luyện hai đoạn code trong hai phút, giải thích vì sao assertion nội dung bắt được lỗi mà chỉ kiểm hiển thị sẽ bỏ sót.
+
+
+### Rà cuối sau merge báo cáo
+
+PR #5 đã merge vào main `8d48f7c`. Nhánh sửa cuối chuyển URL đích footer sang `GITHUB_REPOSITORY_URL` và gắn thêm marker smoke cho login sai, giữ nguyên assertion nghiệp vụ. Smoke hiện có 6 ca (có đủ bốn tình huống Sprint 1), số ca toàn suite vẫn 36. Các số liệu 36 passed và BUGGY trong báo cáo là kết quả nguồn trước thay đổi cấu hình; theo dõi Checks của PR sửa cuối để đối chiếu head mới.
+
+| Thay đổi AI bổ sung | Công cụ | Bản đầu | Review và kiểm chứng |
+| --- | --- | --- | --- |
+| URL từ cấu hình và smoke login sai | OpenAI Codex | 502a4b5 (AI draft) | Regex escape toàn URL, fixture session không có URL mặc định, .env.example/CI cấp cấu hình; footer qua cả ba browser; smoke chạy lại. Không đổi điều kiện Expected của test |
