@@ -119,9 +119,9 @@ BDD dùng Scenario Outline và Examples, step chỉ gọi Page Object và assert
 
 ## 4 CI và bằng chứng
 
-Workflow `.github/workflows/ci.yml` chạy khi push main, pull_request và workflow_dispatch. Ba check chính: `test (chromium)`, `test (firefox)`, `test (webkit)`; matrix đặt fail-fast false. Mỗi job chạy toàn bộ suite với 2 worker và 1 rerun. Hai worker giới hạn áp lực CPU/RAM cho browser và Docker trên runner; một rerun giúp nhận diện lỗi nhất thời nhưng lỗi lặp lại vẫn làm job thất bại. Không dùng rerun để coi lỗi ứng dụng là đã sửa.
+Workflow `.github/workflows/ci.yml` chạy khi push main, pull_request và workflow_dispatch. Ba check chính: `test (chromium)`, `test (firefox)`, `test (webkit)`; matrix đặt fail-fast false. Mỗi job PROD chạy toàn bộ suite với 2 worker và 1 rerun. Hai worker giới hạn áp lực CPU/RAM cho browser và Docker trên runner; một rerun giúp nhận diện lỗi nhất thời nhưng lỗi lặp lại vẫn làm job thất bại. Không dùng rerun để coi lỗi ứng dụng là đã sửa.
 
-Job `BUGGY (chromium)` chạy cùng lệnh chọn suite, khác môi trường và ROUTE_PREFIX. Job được phép thất bại để không chặn PR; phải xem kết quả bước test và artifact thay vì chỉ nhìn màu tổng workflow. Owner đặt đúng ba check chính làm required và giữ 1 approval; không thêm BUGGY vào required checks.
+Job `BUGGY (chromium)` chạy cùng bộ test với 2 worker, khác môi trường và ROUTE_PREFIX, **không rerun test**. Những kết quả lịch sử có 15 rerun ở trên thuộc workflow cũ và được giữ nguyên để không sửa bằng chứng. Job được phép thất bại để không chặn PR; phải xem kết quả bước test và artifact thay vì chỉ nhìn màu tổng workflow. Owner đặt đúng ba check chính làm required và giữ 1 approval; không thêm BUGGY vào required checks.
 
 Artifact `report-chromium`, `report-firefox`, `report-webkit`, `report-buggy` được upload kể cả khi lỗi, gồm HTML, test-results và log Docker, lưu 14 ngày. Nếu setup thất bại trước pytest, artifact chỉ có log sẵn có, không có báo cáo test.
 
@@ -159,7 +159,8 @@ AI hỗ trợ viết và kiểm tra mã; thành viên cần tự đọc, giải 
 | Catalogue smoke | AI theo lịch sử repo; chưa đủ dữ liệu xác định công cụ ban đầu | Có bản AI draft trong lịch sử | Bản khung sau đó merge và chạy xanh | be27414 (draft), fd74e43 (khung sau draft; không suy diễn tác giả sửa) |
 | CI, Docker theo mẫu lớp, BDD | OpenAI Codex | BDD nhận browser gián tiếp nên chưa tham số hóa đúng khi chọn nhiều browser; cần đợi giá | usefixtures(browser_name), Decimal, assertion tự chờ và so khớp đầy đủ; readiness DB/Laravel, LF | 39596d7 (AI draft), b753a51 (review), e38b7a3/205258f (chuẩn hóa/tài liệu) |
 | Tổng hợp sau tích hợp | OpenAI Codex | README và báo cáo cũ chỉ có ba ca và một lỗi | Đọc bốn artifact thật, đối chiếu 36 ca; gộp lỗi, lưu ảnh/log nguồn, không sửa test để BUGGY xanh | Xem PR feature/final-report và lịch sử commit tài liệu |
-| UI/API của thành viên khác | Thành viên xác nhận | Lịch sử không có AI draft riêng cho các test bổ sung | Không khẳng định không dùng AI; tác giả cần bổ sung provenance nếu có | PR #2, #3 |
+| API/fixture của người 2 | OpenAI Codex, tác giả xác nhận ở PR #7 | Không có AI draft riêng cho API gốc trong lịch sử; không tạo lại lịch sử | LoginPage tái sử dụng trong auth_state, context đóng trong finally, bỏ response body ở lỗi đăng ký/login/token và dùng boolean cho privacy assertion | b5001ed, 360dd87, e17ac8a, 2f1bb26, 667756b; PR #7 |
+| UI của người 1 | Tác giả xác nhận | Chưa có bàn giao công cụ/provenance đầy đủ | Không tự suy diễn công cụ hoặc khẳng định không dùng AI | PR #2 |
 
 Chuẩn bị vấn đáp người 3: giải thích từng dòng job matrix/if:always/continue-on-error và BDD expected_amount; trình bày BUG-001 hoặc BUG-005 bằng ảnh và trace. Tự luyện hai đoạn code trong hai phút, giải thích vì sao assertion nội dung bắt được lỗi mà chỉ kiểm hiển thị sẽ bỏ sót.
 
@@ -171,3 +172,16 @@ PR #5 đã merge vào main `8d48f7c`. Nhánh sửa cuối chuyển URL đích fo
 | Thay đổi AI bổ sung | Công cụ | Bản đầu | Review và kiểm chứng |
 | --- | --- | --- | --- |
 | URL từ cấu hình và smoke login sai | OpenAI Codex | 502a4b5 (AI draft) | Regex escape toàn URL, fixture session không có URL mặc định, .env.example/CI cấp cấu hình; footer qua cả ba browser; smoke chạy lại. Không đổi điều kiện Expected của test |
+
+
+### Ổn định Docker và bàn giao sau PR 7
+
+[PR #7](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/pull/7) đã merge: fixture đăng nhập dùng LoginPage, đóng context bằng finally và giảm dữ liệu nhạy cảm trong lỗi API. [CI PR #7](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/runs/48723761424) có ba browser xanh. Main `ead398f` có lỗi Chromium trước pytest do Docker Hub trả 502 khi tải `yobasystems/alpine-mariadb:10.6.11` ở [run 48724864427](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/runs/48724864427); không tính lỗi này vào BUG_REPORT.
+
+`toolshop/up.sh` thử `docker compose up -d` tối đa ba lần, chờ 5 và 10 giây giữa các lần lỗi. Workflow gọi script để dựng container trong lúc cài Python/browser; start.sh cũng dùng cùng script cho lệnh chạy riêng trên máy. Các lần gọi độc lập đều có giới hạn, lỗi kéo dài vẫn exit 1 và test không chạy. Sleep chỉ phục vụ backoff/readiness hạ tầng, không dùng trong test hoặc Page Object. Cơ chế không bảo đảm vượt qua sự cố registry kéo dài và không retry assertion nghiệp vụ.
+
+Job BUGGY bỏ `--reruns 1` để khớp mẫu Sprint 3; job PROD giữ nguyên. Không đổi suite, assertion, worker count, artifact hoặc continue-on-error.
+
+PR #7 giảm nguy cơ lộ dữ liệu ở **lượt chạy mới**, không chứng minh artifact cũ đã sạch password/hash/token. Ảnh/log chọn lọc trong repo không công bố giá trị credential của test đăng ký. Chỉ chia sẻ bằng chứng đã rà; không tự đưa toàn bộ HTML/trace lịch sử lên repo công khai.
+
+AI cho thay đổi hạ tầng: OpenAI Codex; bản đầu `a74657d` (AI draft), bản review kế tiếp bổ sung kiểm chứng và tài liệu. Đã mô phỏng startup thành công ngay, thất bại 1/2 lần rồi thành công, và thất bại kéo dài (chỉ 3 lần thử, không có lần thứ tư).
