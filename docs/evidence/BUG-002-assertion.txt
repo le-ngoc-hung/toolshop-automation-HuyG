@@ -1,0 +1,73 @@
+tests/ui/test_auth.py::test_login_empty_form_shows_required_errors[chromium]
+Source: Actions run 48591996363 / report-buggy
+
+[gw1] linux -- Python 3.12.16 /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+
+page = <Page url='http://localhost:4200/#/auth/login'>
+
+    @pytest.mark.regression
+    def test_login_empty_form_shows_required_errors(page):
+        """Goal: verify that both login fields are required.
+        Precondition: the login form is open and both fields are empty.
+        Expected: the email and password fields each show a required-field error.
+        """
+        login = LoginPage(page).open()
+        login.submit_button.click()
+
+>       expect(login.email_error).to_have_text("Email is required")
+E       AssertionError: Locator expected to have text 'Email is required'
+E       Actual value: None
+E       Error: element(s) not found
+E       Call log:
+E         - Expect "to_have_text" get_by_test_id("email-error") with timeout 15000ms
+E         - waiting for get_by_test_id("email-error")
+E
+E       Aria snapshot:
+E       - text: View the
+E       - link "Documentation":
+E         - /url: https://testsmith-io.github.io/practice-software-testing/#/
+E       - text: for this application. 🐛 Bug Hunting Mode - Find & Report Bugs!
+E       - button "Bug Hunting Guide"
+E       - navigation:
+E         - link "Practice Software Testing - Toolshop":
+E           - /url: /
+E           - img
+E         - menubar "Main menu":
+E           - menuitem "Home":
+E             - link "Home":
+E               - /url: "#/contact"
+E           - menuitem "Categories":
+E             - button "Categories"
+E           - menuitem "Contakt":
+E             - link "Contakt":
+E               - /url: "#/contact"
+E           - menuitem "Sign in":
+E             - link "Sign in":
+E               - /url: "#/auth/login"
+E       - heading "Login" [level=3]
+E       - textbox "Your E-mail *"
+E       - textbox "Your password *"
+E       - button ""
+E       - button "Login"
+E       - text: Invalid email or password
+E       - paragraph:
+E         - text: Not yet an account?
+E         - link "Register your account":
+E           - /url: "#/auth/register"
+E         - link "Forgot your Password?":
+E           - /url: "#/auth/forgot-password"
+E       - paragraph:
+E         - text: This is a DEMO application (
+E         - link "GitHub repo":
+E           - /url: https://github.com/testsmith-io/practice-software-testing
+E         - text: ), used for software testing training purpose. | Banner photo by
+E         - link "Barn Images":
+E           - /url: https://unsplash.com/@barnimages
+E         - text: "on"
+E         - link "Unsplash":
+E           - /url: https://unsplash.com/photos/t5YUoHW6zRo
+E         - text: .
+E       - button "Open chat":
+E         - img
+
+tests/ui/test_auth.py:33: AssertionError

@@ -1,0 +1,35 @@
+tests/ui/test_cart.py::test_cart_line_price_equals_unit_price_times_quantity[chromium]
+Source: Actions run 48591996363 / report-buggy
+
+[gw1] linux -- Python 3.12.16 /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+
+page = <Page url='http://localhost:4200/#/checkout'>
+
+    @pytest.mark.regression
+    def test_cart_line_price_equals_unit_price_times_quantity(page):
+        """Goal: verify that the cart calculates the line price correctly.
+        Precondition: the cart is empty and Combination Pliers is available.
+        Expected: the line price equals the unit price times the quantity.
+        """
+        quantity = 2
+        product = HomePage(page).open().open_product("Combination Pliers")
+        unit_price = product.price()
+
+        product.add_to_cart(quantity=quantity)
+        expect(product.cart_quantity).to_have_text(str(quantity))
+
+        cart = product.go_to_cart()
+        expect(cart.product_titles).to_have_text(["Combination Pliers"])
+
+>       assert cart.line_totals() == [pytest.approx(unit_price * quantity)]
+E       assert [0.0] == [28.3 ± 2.8e-05]
+E
+E         At index 0 diff: 0.0 != 28.3 ± 2.8e-05
+E
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E         -     28.3 ± 2.8e-05,
+E         +     0.0,
+E           ]
+
+tests/ui/test_cart.py:25: AssertionError

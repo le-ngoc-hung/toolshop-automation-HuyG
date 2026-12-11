@@ -1,0 +1,28 @@
+tests/ui/test_navigation.py::test_header_labels_are_spelled_correctly[chromium]
+Source: Actions run 48591996363 / report-buggy
+
+[gw0] linux -- Python 3.12.16 /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+
+page = <Page url='http://localhost:4200/#/'>
+
+    def test_header_labels_are_spelled_correctly(page):
+        """Goal: verify the displayed labels of key navigation controls.
+        Precondition: the Toolshop home page is available.
+        Expected: the contact link reads "Contact" and the search button reads "Search".
+        """
+        home = HomePage(page).open()
+
+>       expect(home.nav_contact).to_have_text("Contact")
+E       AssertionError: Locator expected to have text 'Contact'
+E       Actual value: Contakt
+E       Call log:
+E         - Expect "to_have_text" get_by_test_id("nav-contact") with timeout 15000ms
+E         - waiting for get_by_test_id("nav-contact")
+E           34 × locator resolved to <a class="nav-link" href="#/contact" routerlink="/contact" data-test="nav-contact" _ngcontent-ng-c2781432996="">Contakt</a>
+E              - unexpected value "Contakt"
+E
+E       Aria snapshot:
+E       - link "Contakt":
+E         - /url: "#/contact"
+
+tests/ui/test_navigation.py:18: AssertionError

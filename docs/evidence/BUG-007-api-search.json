@@ -1,0 +1,12 @@
+{
+  "source_run": 48591996363,
+  "test": "tests/api/test_toolshop_api.py::test_product_search_is_data_driven[wrench]",
+  "query": "wrench",
+  "actual_product_names": [
+    "Adjustable Wrench",
+    "Angled Spanner",
+    "Phillips Screwdriver",
+    "Circular Saw"
+  ],
+  "rule": "Every returned product name contains wrench (case insensitive)"
+}

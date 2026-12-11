@@ -1,0 +1,33 @@
+{
+  "source_run": 48591996363,
+  "source_commit": "1d1055b5286f27b6457e20fc1889a2618e7d0918",
+  "review_date": "2026-12-11",
+  "environments": {
+    "chromium": {
+      "cases": 36,
+      "final_outcomes": {
+        "Passed": 36
+      }
+    },
+    "firefox": {
+      "cases": 36,
+      "final_outcomes": {
+        "Passed": 36
+      }
+    },
+    "webkit": {
+      "cases": 36,
+      "final_outcomes": {
+        "Passed": 36
+      }
+    },
+    "buggy": {
+      "cases": 36,
+      "final_outcomes": {
+        "Passed": 21,
+        "Failed": 14,
+        "Error": 1
+      }
+    }
+  }
+}
