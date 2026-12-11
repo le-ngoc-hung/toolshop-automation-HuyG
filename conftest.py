@@ -16,6 +16,7 @@ import pytest
 from playwright.sync_api import APIRequestContext, Playwright, expect
 
 from pages.base_page import BasePage
+from pages.login_page import LoginPage
 
 def _load_dotenv(path: Path = Path(__file__).with_name(".env")) -> None:
     """Read KEY=VALUE lines from .env. Variables already set in the shell win."""
@@ -118,14 +119,14 @@ def register_user(api: APIRequestContext, email: str, password: str):
 def test_user(api: APIRequestContext) -> dict:
     email, password = new_email(), strong_password()
     response = register_user(api, email, password)
-    assert response.status == 201, f"register failed: {response.status} {response.text()}"
+    assert response.status == 201, f"register failed: {response.status}"
     return {"email": email, "password": password, "id": response.json()["id"]}
 
 
 @pytest.fixture(scope="session")
 def auth_token(api: APIRequestContext, test_user: dict) -> str:
     response = api.post("/users/login", data={"email": test_user["email"], "password": test_user["password"]})
-    assert response.status == 200, response.text()
+    assert response.status == 200, f"login failed: {response.status}"
     return response.json()["access_token"]
 
 
@@ -139,14 +140,13 @@ def auth_state(browser, base_url: str, test_user: dict, tmp_path_factory) -> str
     """Log in through the UI once per session and save cookies + localStorage to a file."""
     path = tmp_path_factory.mktemp("auth") / "state.json"
     context = browser.new_context(base_url=base_url)
-    page = context.new_page()
-    page.goto(BasePage.route_prefix + "/auth/login")
-    page.get_by_test_id("email").fill(test_user["email"])
-    page.get_by_test_id("password").fill(test_user["password"])
-    page.get_by_test_id("login-submit").click()
-    expect(page).to_have_url(re.compile(r"/account$"))
-    context.storage_state(path=str(path))
-    context.close()
+    try:
+        page = context.new_page()
+        LoginPage(page).open().login(test_user["email"], test_user["password"])
+        expect(page).to_have_url(re.compile(r"/account$"))
+        context.storage_state(path=str(path))
+    finally:
+        context.close()
     return str(path)
 
 
