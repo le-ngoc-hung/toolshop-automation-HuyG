@@ -1,0 +1,114 @@
+tests/ui/test_product.py::test_product_add_to_cart_shows_success_message[chromium]
+Source: Actions run 48591996363 / report-buggy
+
+[gw0] linux -- Python 3.12.16 /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+
+page = <Page url='http://localhost:4200/#/product/1'>
+
+    @pytest.mark.regression
+    def test_product_add_to_cart_shows_success_message(page):
+        """Goal: verify the feedback after adding a product to the cart.
+        Precondition: Combination Pliers is available.
+        Expected: the success notification confirms that the product was added.
+        """
+        product = HomePage(page).open().open_product("Combination Pliers")
+    
+        product.add_to_cart()
+    
+>       expect(product.toast.first).to_have_text("Product added to shopping cart.")
+E       AssertionError: Locator expected to have text 'Product added to shopping cart.'
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_have_text" get_by_role("alert").first with timeout 15000ms
+E         - waiting for get_by_role("alert").first
+E           3 × locator resolved to <ngb-toast role="alert" aria-atomic="true" aria-live="polite" class="toast bg-danger text-light fade show showing">…</ngb-toast>
+E             - unexpected value " Oeps, something went wrong. "
+E           7 × locator resolved to <ngb-toast role="alert" aria-atomic="true" aria-live="polite" class="toast bg-danger text-light fade show">…</ngb-toast>
+E             - unexpected value " Oeps, something went wrong. "
+E       
+E       Aria snapshot:
+E       - text: View the
+E       - link "Documentation":
+E         - /url: https://testsmith-io.github.io/practice-software-testing/#/
+E       - text: for this application. 🐛 Bug Hunting Mode - Find & Report Bugs!
+E       - button "Bug Hunting Guide"
+E       - navigation:
+E         - link "Practice Software Testing - Toolshop":
+E           - /url: /
+E           - img
+E         - menubar "Main menu":
+E           - menuitem "Home":
+E             - link "Home":
+E               - /url: "#/contact"
+E           - menuitem "Categories":
+E             - button "Categories"
+E           - menuitem "Contakt":
+E             - link "Contakt":
+E               - /url: "#/contact"
+E           - menuitem "Sign in":
+E             - link "Sign in":
+E               - /url: "#/auth/login"
+E           - menuitem "cart":
+E             - link "cart":
+E               - /url: "#/checkout"
+E               - text:  1
+E       - figure "Photo by Helinton Fantin on Unsplash.":
+E         - img "A generic square placeholder image with rounded corners in a figure."
+E         - text: ECO Photo by
+E         - link "Helinton Fantin":
+E           - /url: https://unsplash.com/@fantin
+E         - text: "on"
+E         - link "Unsplash":
+E           - /url: https://unsplash.com/photos/W8BNwvOvW4M
+E         - text: .
+E       - heading "Combination Pliers" [level=1]
+E       - paragraph: "Pliers Brand name 1 CO₂: A B C D E"
+E       - text: $14.15
+E       - paragraph: Versatile combination pliers designed for gripping, bending, and cutting wire with ease. Featuring chrome vanadium steel construction with induction-hardened cutting edges, these pliers deliver excellent grip and leverage for a wide range of tasks. The precision-machined jaws combine flat gripping surfaces with a pipe-grip section and integrated wire cutter for true multi-purpose functionality. Ergonomic bi-component handles reduce hand fatigue during extended use and provide a secure hold even with oily or gloved hands. The joint is precisely fitted to eliminate play and ensure smooth operation over thousands of cycles. Ideal for electricians, mechanics, and DIY enthusiasts tackling everyday projects around the workshop or job site.
+E       - button ""
+E       - spinbutton: "1"
+E       - button "+"
+E       - button " Add to cart"
+E       - button " Add to favourites"
+E       - separator
+E       - heading "Reltded products" [level=1]
+E       - link "Pliers More information":
+E         - /url: "#/product/2"
+E         - img
+E         - heading "Pliers" [level=5]
+E         - link "More information":
+E           - /url: "#"
+E       - link "Long Nose Pliers More information":
+E         - /url: "#/product/4"
+E         - img
+E         - heading "Long Nose Pliers" [level=5]
+E         - link "More information":
+E           - /url: "#"
+E       - link "Bolt Cutters More information":
+E         - /url: "#/product/3"
+E         - img
+E         - heading "Bolt Cutters" [level=5]
+E         - link "More information":
+E           - /url: "#"
+E       - link "Slip Joint Pliers More information":
+E         - /url: "#/product/5"
+E         - img
+E         - heading "Slip Joint Pliers" [level=5]
+E         - link "More information":
+E           - /url: "#"
+E       - paragraph:
+E         - text: This is a DEMO application (
+E         - link "GitHub repo":
+E           - /url: https://github.com/testsmith-io/practice-software-testing
+E         - text: ), used for software testing training purpose. | Banner photo by
+E         - link "Barn Images":
+E           - /url: https://unsplash.com/@barnimages
+E         - text: "on"
+E         - link "Unsplash":
+E           - /url: https://unsplash.com/photos/t5YUoHW6zRo
+E         - text: .
+E       - button "Open chat":
+E         - img
+
+tests/ui/test_product.py:33: AssertionError

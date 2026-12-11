@@ -1,0 +1,139 @@
+tests/ui/test_search.py::test_search_unknown_keyword_shows_no_results_message[chromium]
+Source: Actions run 48591996363 / report-buggy
+
+[gw1] linux -- Python 3.12.16 /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+
+page = <Page url='http://localhost:4200/#/'>
+
+    @pytest.mark.regression
+    def test_search_unknown_keyword_shows_no_results_message(page):
+        """Goal: verify the empty search state.
+        Precondition: the search keyword matches no products.
+        Expected: the no-results message appears and no product cards remain.
+        """
+        home = HomePage(page).open().search("zzz-no-such-tool")
+    
+>       expect(home.no_results).to_have_text("There are no products found.")
+E       AssertionError: Locator expected to have text 'There are no products found.'
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_have_text" get_by_test_id("no-results") with timeout 15000ms
+E         - waiting for get_by_test_id("no-results")
+E       
+E       Aria snapshot:
+E       - text: View the
+E       - link "Documentation":
+E         - /url: https://testsmith-io.github.io/practice-software-testing/#/
+E       - text: for this application. 🐛 Bug Hunting Mode - Find & Report Bugs!
+E       - button "Bug Hunting Guide"
+E       - navigation:
+E         - link "Practice Software Testing - Toolshop":
+E           - /url: /
+E           - img
+E         - menubar "Main menu":
+E           - menuitem "Home":
+E             - link "Home":
+E               - /url: "#/contact"
+E           - menuitem "Categories":
+E             - button "Categories"
+E           - menuitem "Contakt":
+E             - link "Contakt":
+E               - /url: "#/contact"
+E           - menuitem "Sign in":
+E             - link "Sign in":
+E               - /url: "#/auth/login"
+E       - paragraph:
+E         - img
+E       - separator
+E       - heading " Sorth" [level=4]
+E       - separator
+E       - combobox:
+E         - option [selected]
+E         - option "Name (A - Z)"
+E         - option "Name (Z - A)"
+E         - option "Price (High - Low)"
+E         - option "Price (Low - High)"
+E         - option "CO₂ Rating (Best First)"
+E         - option "CO₂ Rating (Worst First)"
+E       - heading " Price Range" [level=4]
+E       - separator
+E       - slider "ngx-slider"
+E       - slider "ngx-slider-max"
+E       - text: 0 200 1 100
+E       - heading "Search" [level=4]:
+E         - img
+E         - text: Search
+E       - separator
+E       - textbox
+E       - button "X"
+E       - button "Serch"
+E       - heading " Filters" [level=4]
+E       - separator
+E       - heading "By category:" [level=4]
+E       - text: Hand Tools
+E       - list:
+E         - checkbox "Hammer"
+E         - text: Hammer
+E         - checkbox "Hand Saw"
+E         - text: Hand Saw
+E         - checkbox "Wrench"
+E         - text: Wrench
+E         - checkbox "Screwdriver"
+E         - text: Screwdriver
+E         - checkbox "Pliers"
+E         - text: Pliers
+E       - text: Power Tools
+E       - list:
+E         - checkbox "Grinder"
+E         - text: Grinder
+E         - checkbox "Sander"
+E         - text: Sander
+E         - checkbox "Saw"
+E         - text: Saw
+E         - checkbox "Drill"
+E         - text: Drill
+E       - checkbox "Other"
+E       - text: Other
+E       - heading "By brand:" [level=4]
+E       - checkbox "Brand name 1"
+E       - text: Brand name 1
+E       - checkbox "Brand name 2"
+E       - text: Brand name 2
+E       - checkbox "Brand name 3"
+E       - text: Brand name 3
+E       - checkbox "Brand name 4"
+E       - text: Brand name 4
+E       - checkbox "Brand name 5"
+E       - text: Brand name 5
+E       - checkbox "Brand name 6"
+E       - text: Brand name 6
+E       - checkbox "Brand name 7"
+E       - text: Brand name 7
+E       - checkbox "Brand name 8"
+E       - text: Brand name 8
+E       - checkbox "Brand name 9"
+E       - text: Brand name 9
+E       - checkbox "Brand name 10"
+E       - text: Brand name 10
+E       - heading "Sustainability:" [level=4]
+E       - checkbox "Show only eco-friendly products"
+E       - text: Show only eco-friendly products
+E       - 'heading "Searched for: zzz-no-such-tool" [level=3]'
+E       - paragraph: 0 products found for 'zzz-no-such-tool'
+E       - navigation "Pagination"
+E       - paragraph:
+E         - text: This is a DEMO application (
+E         - link "GitHub repo":
+E           - /url: https://github.com/testsmith-io/practice-software-testing
+E         - text: ), used for software testing training purpose. | Banner photo by
+E         - link "Barn Images":
+E           - /url: https://unsplash.com/@barnimages
+E         - text: "on"
+E         - link "Unsplash":
+E           - /url: https://unsplash.com/photos/t5YUoHW6zRo
+E         - text: .
+E       - button "Open chat":
+E         - img
+
+tests/ui/test_search.py:33: AssertionError

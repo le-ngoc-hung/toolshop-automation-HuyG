@@ -1,0 +1,26 @@
+tests/ui/test_filter.py::test_price_slider_max_20_shows_only_products_up_to_20[chromium]
+Source: Actions run 48591996363 / report-buggy
+
+[gw0] linux -- Python 3.12.16 /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+
+page = <Page url='http://localhost:4200/#/'>
+
+    def test_price_slider_max_20_shows_only_products_up_to_20(page):
+        """Goal: verify that lowering the price slider limits displayed prices.
+        Precondition: the maximum price starts at 100.
+        Expected: after four PageDown presses, the maximum is 20 and all prices are at most 20.
+        """
+        home = HomePage(page).open()
+        expected_names = home.lower_max_price(presses=4)
+    
+        expect(home.price_slider_max).to_have_attribute("aria-valuenow", "20")
+        expect(home.product_names).to_have_text(expected_names)
+    
+        prices = home.prices()
+        assert prices, "The price filter returned no products"
+>       assert all(price <= 20 for price in prices), prices
+E       AssertionError: [14.15, 12.01, 48.41, 14.24, 9.17, 13.41, ...]
+E       assert False
+E        +  where False = all(<generator object test_price_slider_max_20_shows_only_products_up_to_20.<locals>.<genexpr> at 0x7974735e1560>)
+
+tests/ui/test_filter.py:35: AssertionError
