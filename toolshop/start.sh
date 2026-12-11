@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 export SPRINT="${SPRINT:-sprint5}"
 dc() { docker compose -f docker-compose.yml "$@"; }
 
-dc up -d
+bash ./up.sh
 
 echo "Waiting for the database..."
 db_ready=false
