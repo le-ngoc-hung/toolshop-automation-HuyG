@@ -42,7 +42,7 @@ $env:PYTHONUTF8 = '1'
 $env:BASE_URL = 'https://with-bugs.practicesoftwaretesting.com'
 $env:API_URL = 'https://api-with-bugs.practicesoftwaretesting.com'
 $env:ROUTE_PREFIX = '/#'
-.\.venv\Scripts\python.exe -m pytest -n 2 --reruns 1 --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output=test-results/buggy --html=report-buggy.html --self-contained-html
+.\.venv\Scripts\python.exe -m pytest -n 2 --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output=test-results/buggy --html=report-buggy.html --self-contained-html
 ```
 
 Nếu đã có `.env` từ trước, thêm `GITHUB_REPOSITORY_URL` theo `.env.example`; không ghi đè file đang dùng. CI cung cấp biến này cho cả PROD và BUGGY. Fixture dùng giá trị đó làm URL đích mong đợi của liên kết GitHub ở footer.
@@ -56,7 +56,7 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium firefox webkit
 test -f .env || cp .env.example .env
 python -m pytest -n 2 --reruns 1 --browser chromium --browser firefox --browser webkit --tracing retain-on-failure --screenshot only-on-failure --output=test-results/prod --html=report-prod.html --self-contained-html
-BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX='/#' python -m pytest -n 2 --reruns 1 --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output=test-results/buggy --html=report-buggy.html --self-contained-html
+BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX='/#' python -m pytest -n 2 --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output=test-results/buggy --html=report-buggy.html --self-contained-html
 ```
 
 ### Docker cho CI hoặc máy có Docker
@@ -67,7 +67,7 @@ BASE_URL=http://localhost:4200 API_URL=http://localhost:8091 ROUTE_PREFIX='' pyt
 # Dừng PROD trước khi chạy BUGGY vì dùng cùng cổng
 docker compose -f toolshop/docker-compose.yml down -v
 SPRINT=sprint5-with-bugs bash toolshop/start.sh
-BASE_URL=http://localhost:4200 API_URL=http://localhost:8091 ROUTE_PREFIX='/#' python -m pytest -n 2 --reruns 1
+BASE_URL=http://localhost:4200 API_URL=http://localhost:8091 ROUTE_PREFIX='/#' python -m pytest -n 2
 ```
 
 Windows dùng Git Bash để chạy start.sh và PowerShell để đặt biến môi trường tương ứng. Script seed lại dữ liệu mỗi lần chạy, chỉ dùng cho môi trường kiểm thử riêng. Máy hiện tại chưa có lệnh Docker nên kết quả local dùng site public; kết quả Docker phải kiểm tra trên Actions. Cấu hình Docker lấy từ nhánh `bai-giai` của repo lớp.
@@ -119,6 +119,8 @@ BDD dùng Scenario Outline và Examples, step chỉ gọi Page Object và assert
 
 ## 4 CI và bằng chứng
 
+Lượt CI đã xác minh sau PR #8: [run 48757813869](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/runs/48757813869) trên commit `204ed77`. Chromium, Firefox và WebKit đều xanh. BUGGY chạy đến bước test và có artifact `report-buggy`. Các số liệu và ảnh lịch sử bên dưới có nguồn lượt chạy riêng.
+
 Workflow `.github/workflows/ci.yml` chạy khi push main, pull_request và workflow_dispatch. Ba check chính: `test (chromium)`, `test (firefox)`, `test (webkit)`; matrix đặt fail-fast false. Mỗi job PROD chạy toàn bộ suite với 2 worker và 1 rerun. Hai worker giới hạn áp lực CPU/RAM cho browser và Docker trên runner; một rerun giúp nhận diện lỗi nhất thời nhưng lỗi lặp lại vẫn làm job thất bại. Không dùng rerun để coi lỗi ứng dụng là đã sửa.
 
 Job `BUGGY (chromium)` chạy cùng bộ test với 2 worker, khác môi trường và ROUTE_PREFIX, **không rerun test**. Những kết quả lịch sử có 15 rerun ở trên thuộc workflow cũ và được giữ nguyên để không sửa bằng chứng. Job được phép thất bại để không chặn PR; phải xem kết quả bước test và artifact thay vì chỉ nhìn màu tổng workflow. Owner đặt đúng ba check chính làm required và giữ 1 approval; không thêm BUGGY vào required checks.
@@ -131,7 +133,7 @@ Mở [Actions](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/
 .\.venv\Scripts\python.exe -m playwright show-trace 'duong-dan-den-trace.zip'
 ```
 
-Đã tải và kiểm tra đủ bốn artifact của [Actions main run 48591996363](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/runs/48591996363). Ba job chính đều có 36 passed. BUGGY thất bại ở bước test, vẫn upload HTML/ảnh/trace. Ảnh CI mới bên dưới thuộc suite đã tích hợp; ảnh Trace Viewer thuộc trace Docker BUG-005 và hiển thị nội dung toast sai trong tab Log.
+Đã tải và kiểm tra đủ bốn artifact của [Actions main run 48591996363](https://github.com/le-ngoc-hung/toolshop-automation-HuyG/actions/runs/48591996363). Ba job chính đều có 36 passed. BUGGY thất bại ở bước test, vẫn upload HTML/ảnh/trace. Ảnh CI bên dưới ghi lại lượt chạy lịch sử của suite đã tích hợp; ảnh Trace Viewer thuộc trace Docker BUG-005 và hiển thị nội dung toast sai trong tab Log.
 
 ![CI ba trình duyệt xanh và BUGGY có artifact](docs/evidence/CI-full-suite.jpg)
 
@@ -156,11 +158,11 @@ AI hỗ trợ viết và kiểm tra mã; thành viên cần tự đọc, giải 
 
 | Phần có AI | Công cụ | Bản đầu / điều cần sửa | Đã sửa hoặc kiểm chứng | Commit |
 | --- | --- | --- | --- | --- |
-| Catalogue smoke | AI theo lịch sử repo; chưa đủ dữ liệu xác định công cụ ban đầu | Có bản AI draft trong lịch sử | Bản khung sau đó merge và chạy xanh | be27414 (draft), fd74e43 (khung sau draft; không suy diễn tác giả sửa) |
+| Catalogue smoke | OpenAI Codex | Soạn smoke test mở catalogue và kiểm tên sản phẩm hiển thị | Giữ test trong khung Playwright/Pytest và kiểm chạy trên Chromium | be27414 (AI draft); fd74e43 (commit tích hợp khung) |
 | CI, Docker theo mẫu lớp, BDD | OpenAI Codex | BDD nhận browser gián tiếp nên chưa tham số hóa đúng khi chọn nhiều browser; cần đợi giá | usefixtures(browser_name), Decimal, assertion tự chờ và so khớp đầy đủ; readiness DB/Laravel, LF | 39596d7 (AI draft), b753a51 (review), e38b7a3/205258f (chuẩn hóa/tài liệu) |
 | Tổng hợp sau tích hợp | OpenAI Codex | README và báo cáo cũ chỉ có ba ca và một lỗi | Đọc bốn artifact thật, đối chiếu 36 ca; gộp lỗi, lưu ảnh/log nguồn, không sửa test để BUGGY xanh | Xem PR feature/final-report và lịch sử commit tài liệu |
 | API/fixture của người 2 | OpenAI Codex, tác giả xác nhận ở PR #7 | Không có AI draft riêng cho API gốc trong lịch sử; không tạo lại lịch sử | LoginPage tái sử dụng trong auth_state, context đóng trong finally, bỏ response body ở lỗi đăng ký/login/token và dùng boolean cho privacy assertion | b5001ed, 360dd87, e17ac8a, 2f1bb26, 667756b; PR #7 |
-| UI của người 1 | Tác giả xác nhận | Chưa có bàn giao công cụ/provenance đầy đủ | Không tự suy diễn công cụ hoặc khẳng định không dùng AI | PR #2 |
+| UI và Route/Mocking của Người 1 | OpenAI Codex | Hỗ trợ chuyển và chỉnh các kịch bản UI và mocking từ bài giải lớp | Rà chờ badge giỏ, sự kiện mở tab, cập nhật danh sách sau khi dùng slider và nội dung toast | 1a4e0f2, bf96526 (mốc tích hợp), PR #2. Chưa xác nhận bản AI draft riêng cho từng test. |
 
 Chuẩn bị vấn đáp người 3: giải thích từng dòng job matrix/if:always/continue-on-error và BDD expected_amount; trình bày BUG-001 hoặc BUG-005 bằng ảnh và trace. Tự luyện hai đoạn code trong hai phút, giải thích vì sao assertion nội dung bắt được lỗi mà chỉ kiểm hiển thị sẽ bỏ sót.
 
