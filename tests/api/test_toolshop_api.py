@@ -76,16 +76,17 @@ def test_register_empty_body_returns_validation_errors(api):
 def test_register_response_does_not_expose_password(api):
     """Goal: verify registration response privacy. Precondition: a unique valid test user is submitted. Expected: success without password field."""
     response = register_user(api, new_email(), strong_password())
-    assert response.status == 201, response.text()
-    assert "password" not in response.json(), response.text()
+    assert response.status == 201, f"registration returned HTTP {response.status}"
+    has_password_field = "password" in response.json()
+    assert not has_password_field, "registration response unexpectedly contains a password field"
 
 
 @pytest.mark.api
 def test_users_me_with_bearer_token_returns_own_profile(api, auth_headers, test_user):
     """Goal: verify bearer authentication. Precondition: a unique test user has a valid bearer token. Expected: profile email matches the created user."""
     response = api.get("/users/me", headers=auth_headers)
-    assert response.status == 200, response.text()
-    assert response.json().get("email") == test_user["email"], response.text()
+    assert response.status == 200, f"profile request returned HTTP {response.status}"
+    assert response.json().get("email") == test_user["email"], "profile email does not match the test user"
 
 
 @pytest.mark.api
